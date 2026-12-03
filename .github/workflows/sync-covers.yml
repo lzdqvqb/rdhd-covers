@@ -1,0 +1,33 @@
+name: sync-covers
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: crawl
+        run: python crawl_covers.py
+      - name: commit
+        run: |
+          git config user.name "covers-bot"
+          git config user.email "1462688766@qq.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "sync covers $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
